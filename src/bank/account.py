@@ -57,7 +57,7 @@ def deposit(acc_number, amount):
     require_account(acc_number)
     if value > MAX_DEPOSIT:
         raise errors.LimitExceededError(f"Deposit exceeds the limit of {MAX_DEPOSIT}.")
-    accounts[acc_number] += value
+    accounts[acc_number] = value
     logger.info("Deposit %s to %s", value, mask_account(acc_number))
     return accounts[acc_number]
 
