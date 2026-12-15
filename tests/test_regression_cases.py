@@ -18,3 +18,8 @@ def test_with_non_positive_amount_moves_no_money(sender, recipient, amount):
         service.transfer(sender, recipient, amount)
     assert account.accounts == before
 
+# Negative deposit acted as a withdraw
+def test_negative_deposit_does_not_reduce_balance(funded_account):
+    with pytest.raises(InvalidAmountError):
+        account.deposit(funded_account, -100)
+    assert account.get_balance(funded_account) == Decimal("100")
