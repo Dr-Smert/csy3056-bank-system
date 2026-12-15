@@ -18,8 +18,6 @@ def validate_amount(amount):
         raise errors.InvalidAmountError(f"Amount is not a number: {amount!r}.") from None
     if not value.is_finite():
         raise errors.InvalidAmountError("Amount must be a finite number.")
-    if value <= 0:
-        raise errors.InvalidAmountError("Amount must be greater than zero.")
     if value.normalize().as_tuple().exponent < -2:
         raise errors.InvalidAmountError("Amount cannot have more than 2 decimal places.")
     return value
