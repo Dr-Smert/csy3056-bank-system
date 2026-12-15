@@ -9,6 +9,8 @@
 //                            failures fail the build (RED evidence)
 //   4. Build Docker image  - containerised artifact, tagged :latest + build number
 //   5. Smoke test image    - run the image; it executes the pytest suite inside
+//   6. Package release     - only after all gates pass: archive a versioned
+//                            release zip (source + requirements + VERSION)
 pipeline {
     agent any
 
@@ -54,6 +56,22 @@ pipeline {
         stage('Smoke test image') {
             steps {
                 sh "docker run --rm ${IMAGE_NAME}:latest"
+            }
+        }
+
+        stage('Package release') {
+            steps {
+                sh """
+                    mkdir -p release
+                    cp -r src tests requirements.txt README.md release/
+                    echo "${BUILD_NUMBER}" > release/VERSION
+                    python3 -c "import shutil; shutil.make_archive('csy3056-bank-system-${BUILD_NUMBER}', 'zip', 'release')"
+                """
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'csy3056-bank-system-*.zip', fingerprint: true
+                }
             }
         }
     }
